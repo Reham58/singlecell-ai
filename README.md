@@ -1,6 +1,6 @@
 # singlecell-ai
 
-A single-cell RNA-seq workflow - quality control, clustering, annotation - followed by a deep generative model on the same data, and a look at where drug targets are expressed cell type by cell type.
+A single-cell RNA-seq workflow - quality control, clustering, annotation - followed by a deep generative model on the same data, and a look at where drug targets are expressed cell type by cell type. No code has been written yet; this repository currently holds the plan and the environment.
 
 ## The question
 
@@ -17,6 +17,8 @@ PBMC3k - ~2,700 peripheral blood mononuclear cells (10x Genomics), via `scanpy.d
 
 ## Method
 
+*The design in full. Nothing below is built yet - see the Status list.*
+
 - QC: mitochondrial fraction (<5%), minimum genes per cell, minimum cells per gene, with the thresholds shown on violin plots before filtering.
 - Normalisation to 10,000 counts per cell, then log1p. Raw counts are retained in a layer because scVI models counts directly.
 - 2,000 highly variable genes, scaling, PCA, nearest-neighbour graph.
@@ -28,9 +30,22 @@ PBMC3k - ~2,700 peripheral blood mononuclear cells (10x Genomics), via `scanpy.d
 
 ## Limitations
 
+*Limitations of the design as planned; none of it has been run yet.*
+
 mRNA abundance is not protein abundance, is not surface availability, and is not drug binding. This is one healthy donor's peripheral blood, so a target absent here may be abundant in the diseased tissue a drug is aimed at. The target-expression figures indicate where to look for off-target activity; they do not establish it.
 
 Doublet detection is not applied. Scrublet or DoubletFinder would be the proper treatment and the extreme tail of the count distribution is filtered as a partial substitute.
+
+## How to run it
+
+```bash
+conda env create -f environment.yml
+conda activate singlecell-ai
+```
+
+The environment is specified, but there is no code in this repository
+yet - no notebooks, no scripts. `scanpy.datasets.pbmc3k()` downloads the data on
+first call, so nothing needs fetching by hand once the analysis is written.
 
 ## Status
 
