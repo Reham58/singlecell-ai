@@ -45,7 +45,7 @@ I used 30 for the neighbour graph rather than 7. The elbow marks where variance 
 
 ## Choosing the resolution
 
-`figures/umap_resolutions.png`. Leiden at three resolutions.
+`figures/umap_resolutions.png`. Leiden at three resolutions, side by side; `figures/umap_leiden.png` is the one I settled on, on its own and before any cell type was named.
 
 | Resolution | Clusters |
 | --- | --- |
@@ -66,7 +66,7 @@ Resolution 1.0 is the finest at which the structure is still nested. Going to 1.
 
 ## Cell types
 
-`figures/umap_celltypes.png` and `figures/dotplot__markers_check.png`. Markers from a Wilcoxon rank-sum test of each cluster against the rest (`results/cluster_markers.csv`), matched by hand against canonical PBMC markers.
+`figures/umap_celltypes.png` and `figures/dotplot__markers_check.png`. Markers from a Wilcoxon rank-sum test of each cluster against the rest (`results/cluster_markers.csv`), matched by hand against canonical PBMC markers. `figures/rank_genes_groups_leiden_markers.png` is the ranked panel I read them off, which is worth keeping beside the table because it shows how far ahead of the rest each deciding marker actually sat.
 
 | Cluster | n | Cell type | Markers that decided it (mean expression) |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ The annotation is manual and marker-based. It agrees with the published labellin
 ```bash
 conda env create -f environment.yml
 conda activate singlecell-ai
-jupyter lab notebooks/
+jupyter lab notebooks/pbmc3k_workflow.ipynb
 ```
 
 `scanpy.datasets.pbmc3k()` downloads the data on first call, so nothing needs fetching by hand.
