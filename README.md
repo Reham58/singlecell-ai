@@ -34,10 +34,13 @@ Four steps sit between the QC table and the PCA below, and they change what PCA 
 
 | Step | What it does | Shape after |
 | --- | --- | --- |
-| `normalize_total(target_sum=1e4)` | Each cell scaled to 10,000 counts | 2,638 x 13,714 |
-| `log1p` | Natural log of (count + 1) | 2,638 x 13,714 |
+| `normalize_total(target_sum=1e4)` | Each cell scaled to 10,000 counts | 2,643 x 13,714 |
+| `log1p`, then `adata.raw = adata` | Natural log of (count + 1); the full matrix kept aside | 2,643 x 13,714 |
+| `n_genes_by_counts < 2500` | The doublet tail | 2,638 x 13,714 |
 | `highly_variable_genes(n_top_genes=2000)`, then subset | Keep the 2,000 most variable genes | **2,638 x 2,000** |
 | `scale(max_value=10)` | Each gene to zero mean and unit variance, clipped at 10 | 2,638 x 2,000 |
+
+The QC table above lists both cell filters together because it is tracking the cell count, but they are not adjacent in the notebook: normalisation and the log run between them, which is why the first two rows here are still at 2,643.
 
 Normalising first is what makes cells comparable: a cell with 8,000 counts and one with 1,500 differ mostly in how deeply they were sequenced, not in what they are. The log is because expression spans orders of magnitude and a handful of very high counts would otherwise dominate every distance.
 
@@ -97,7 +100,7 @@ Resolution 1.0 is the finest at which the structure is still nested. Going to 1.
 | 7 | 36 | DC | FCER1A 2.15, CST3 4.29 |
 | 8 | 13 | Platelet | PPBP 5.92, PF4 5.00 |
 
-Cluster 0 is the one that needed deciding. Its top genes are ribosomal proteins and nothing else, which fits naive lymphocytes - transcriptionally quiet, dominated by ribosomal transcripts - and fits poor-quality cells equally well. Rather than argue from what was missing I checked specific genes: CD3D at 2.04 makes it T, CD8A and CD8B at noise level make it CD4, and higher CCR7 and SELL with lower S100A4 than cluster 1 make it naive rather than memory.
+Cluster 0 is the one that needed deciding. Its top genes are ribosomal proteins and nothing else, which fits naive lymphocytes - transcriptionally quiet, dominated by ribosomal transcripts - and fits poor-quality cells equally well. Rather than argue from what was missing I checked specific genes: CD3D at 2.04 makes it T, CD8A at 0.27 and CD8B at 0.50 against the CD8 T cluster's 1.08 and 0.87 make it CD4, and higher CCR7 and SELL with lower S100A4 than cluster 1 make it naive rather than memory. Those CD8 values are the second highest of the nine clusters rather than nothing at all, so the call rests on the CD3D, CCR7 and S100A4 pattern and on the dotplot showing CD8 detected in only a small minority of these cells - not on CD8 being absent.
 
 One marker is rarely enough on its own. Cluster 5, the NK cells, shows FCGR3A at 2.16 - FCGR3A is CD16 and NK cells genuinely express it, so it does not identify the non-classical monocytes by itself. What separates cluster 3 is FCGR3A together with LYZ 3.48 and CST3 3.89, where cluster 5 has GNLY and NKG7 instead.
 
