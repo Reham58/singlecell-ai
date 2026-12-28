@@ -2,14 +2,14 @@ name: singlecell-ai
 channels:
   - conda-forge
 dependencies:
-  - python=3.11
-  - scanpy
-  - anndata
+  - python=3.13
+  - scanpy=1.13.1
+  - anndata=0.14.0
+  - pandas>=2.3
   - scvi-tools
   - leidenalg
   - igraph
   - numpy
-  - pandas
   - scikit-learn
   - matplotlib
   - seaborn
