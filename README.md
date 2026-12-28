@@ -28,6 +28,23 @@ A high mitochondrial fraction marks a dying cell - the membrane has ruptured, cy
 
 2,638 is the figure the canonical PBMC3k walkthrough reaches.
 
+## From counts to a matrix PCA can use
+
+Four steps sit between the QC table and the PCA below, and they change what PCA is actually run on.
+
+| Step | What it does | Shape after |
+| --- | --- | --- |
+| `normalize_total(target_sum=1e4)` | Each cell scaled to 10,000 counts | 2,638 x 13,714 |
+| `log1p` | Natural log of (count + 1) | 2,638 x 13,714 |
+| `highly_variable_genes(n_top_genes=2000)`, then subset | Keep the 2,000 most variable genes | **2,638 x 2,000** |
+| `scale(max_value=10)` | Each gene to zero mean and unit variance, clipped at 10 | 2,638 x 2,000 |
+
+Normalising first is what makes cells comparable: a cell with 8,000 counts and one with 1,500 differ mostly in how deeply they were sequenced, not in what they are. The log is because expression spans orders of magnitude and a handful of very high counts would otherwise dominate every distance.
+
+**PCA therefore runs on 2,000 genes, not 13,714.** Selecting them is a real choice rather than a formality - genes that do not vary cannot separate cell types, and keeping all 13,714 buries the signal in noise from genes that are the same everywhere.
+
+The raw log-normalised matrix is kept as `adata.raw` before the subset, and `rank_genes_groups` uses it rather than the scaled 2,000. Marker detection should see every gene at its real expression level, not 2,000 genes forced to unit variance - which is why `results/cluster_markers.csv` has 123,426 rows: 9 clusters x 13,714 genes.
+
 ## Choosing the number of components
 
 `figures/pca_variance_ratio_elbow.png`. The elbow is early. PCs 1-7 carry 6.7% of the variance and the next 23 add 4.1 points between them, about 0.18% each.
@@ -84,7 +101,7 @@ Cluster 0 is the one that needed deciding. Its top genes are ribosomal proteins 
 
 One marker is rarely enough on its own. Cluster 5, the NK cells, shows FCGR3A at 2.16 - FCGR3A is CD16 and NK cells genuinely express it, so it does not identify the non-classical monocytes by itself. What separates cluster 3 is FCGR3A together with LYZ 3.48 and CST3 3.89, where cluster 5 has GNLY and NKG7 instead.
 
-**Against the published annotation.** PBMC3k's published labelling has eight types: CD4 T, CD14 Mono, B, CD8 T, NK, FCGR3A Mono, DC, Platelet. Mine recovers all eight and splits one of them - merge naive and memory CD4 T and the correspondence is exact, with no population invented, missed or mislabelled.
+**Against the published annotation.** PBMC3k's published labelling has eight types: CD4 T, CD14 Mono, B, CD8 T, NK, FCGR3A Mono, DC, Platelet. Mine recovers all eight and splits one of them: merge naive and memory CD4 T and the two lists of type names match exactly, with none invented and none missing. That is a comparison of the type lists, not of individual cells - the published per-cell annotation is never loaded here, so nothing in this repository establishes that any particular cell carries the label the published annotation gives it.
 
 **On reading the UMAPs.** Distance between clusters means nothing. UMAP optimises local neighbourhood structure and makes no attempt at global distance, so two clusters far apart are not more different than two drawn close, and the sizes on the plot reflect nothing real. These figures support "this is a distinct population" and not "these two are more related than those two". `random_state=0` is set on both Leiden and UMAP, so the layouts reproduce.
 
@@ -106,7 +123,7 @@ jupyter lab notebooks/pbmc3k_workflow.ipynb
 
 `scanpy.datasets.pbmc3k()` downloads the data on first call, so nothing needs fetching by hand.
 
-**Versions.** The results above came from Python 3.13, scanpy 1.13.1, anndata 0.14.0 and pandas 3.1.2, run in Colab. This repository runs pandas 3 where drug-response-predictor pins pandas 2.2.3, and the two are deliberate rather than inconsistent: scanpy and anndata require pandas 2.3 or newer, so pandas 3 is a dependency here, where there the older version is pinned because it produced the reported figures. `environment.yml` pins Python 3.13, scanpy 1.13.1 and anndata 0.14.0 to match the run, and sets pandas to 2.3 or newer rather than to 3.1.2 exactly, because 2.3 is the floor scanpy and anndata actually require and the exact build that produced these figures is recorded in this paragraph rather than forced on anyone rebuilding the environment. I checked rather than assumed: on win-64 the file solves, every package resolves from conda-forge, and the floor lands on pandas 3.1.2 anyway - the build these figures came from.
+**Versions.** The results above came from Python 3.13, scanpy 1.13.1, anndata 0.14.0 and pandas 3.1.2, run in Colab. This repository runs pandas 3 where drug-response-predictor pins pandas 2.2.3, and the two are deliberate rather than inconsistent: scanpy and anndata require pandas 2.3 or newer, so pandas 3 is a dependency here, where there the older version is pinned because it produced the reported figures. `environment.yml` pins Python 3.13, scanpy 1.13.1 and anndata 0.14.0 to match the run, and sets pandas to 2.3 or newer rather than to 3.1.2 exactly, because 2.3 is the floor scanpy and anndata actually require and the exact build that produced these figures is recorded in this paragraph rather than forced on anyone rebuilding the environment. I checked rather than assumed: on win-64 the file solves, every package resolves from conda-forge, and the floor lands on pandas 3.1.2 anyway - the build these figures came from. That checks the file rather than the platform: the run itself was in Colab, so linux-64 is what produced the figures and win-64 is what was solved.
 
 The processed AnnData object is not committed. It is 76 MB, which is working data rather than source, and re-running the notebook rebuilds it in about ten minutes.
 
