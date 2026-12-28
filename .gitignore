@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Processed AnnData objects - working data, not source
+*.h5ad
+data/
